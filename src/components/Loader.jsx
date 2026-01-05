@@ -1,19 +1,14 @@
-import { LoaderIcon } from "react-hot-toast";
 
-function Loader() {
-  return (
-    <div
-      style={{
-        color: "var(--slate-300)",
-        display: "flex",
-        alignItems: "center",
-        gap: "1rem",
-      }}
-    >
-     <p> Loading Data...</p>
-      <LoaderIcon style={{ width: "1.3rem", height: "1.3rem" }} />
-    </div>
-  );
+import { LoaderIcon } from "react-hot-toast";
+ export default function Loader() {
+   return (
+    <div style={{display:"flex",gap:"1rem",alignItems:"center" , color:"var(--slate-300)"}}>
+    
+    <p  className="loader">
+      Loading Data ...
+       </p>
+       <LoaderIcon className="icon red" style={{width:"1.3rem" , height: "1.3rem"} } />
+       </div>
+  )
 }
 
-export default Loader;

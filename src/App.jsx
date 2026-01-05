@@ -1,115 +1,87 @@
-import { useEffect, useState } from "react";
-import "./App.css";
-import CharacterDetail from "./components/CharacterDetail";
-import CharacterList from "./components/CharacterList";
-import Navbar, { Favourites, Search, SearchResult } from "./components/Navbar";
-import { Toaster, toast } from "react-hot-toast";
+import { useState, useEffect } from "react";
+import{ toast,  Toaster } from "react-hot-toast";
 import axios from "axios";
+import "./App.css";
+import Navbar , {SearchResult , Search , Favourites} from "./components/Navbar";
+import CharacterList from "./components/CharacterList";
+import CharacterDetail from "./components/CharacterDetail";
 
-function App() {
+
+export default function App() {
   const [characters, setCharacters] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [query, setQuery] = useState("");
+  const [favourites, setFavourites] = useState(() => JSON.parse(localStorage.getItem("FAVOURITES")) || []);
   const [selectedId, setSelectedId] = useState(null);
-  const [favourites, setFavourites] = useState(
-    () => JSON.parse(localStorage.getItem("FAVOURITES")) || []
-  );
-  const [count, setCount] = useState(0);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const signal = controller.signal;
-    async function fetchData() {
-      try {
-        setIsLoading(true);
-        const { data } = await axios.get(
-          `https://rickandmortyapi.com/api/character/?name=${query}`,
-          { signal }
-        );
-        setCharacters(data.results.slice(0, 5));
-      } catch (err) {
-        // fetch => err.name ==="AbortError"
-        // axios => axios.isCancel()
-        if (!axios.isCancel()) {
-          setCharacters([]);
-          toast.error(err.response.data.error);
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    }
 
-    // if (query.length < 3) {
-    //   setCharacters([]);
-    //   return;
-    // }
-
-    fetchData();
-
-    return () => {
-      controller.abort();
-    };
-  }, [query]);
-
-  useEffect(() => {
-    const interval = setInterval(() => setCount((c) => c + 1), 1000);
-
-    // return function(){}
-    return () => {
-      clearInterval(interval);
-    };
-  }, [count]);
-
-  useEffect(() => {
-    localStorage.setItem("FAVOURITES", JSON.stringify(favourites));
-  }, [favourites]);
-
-  // console.log(JSON.parse(localStorage.getItem("FAVOURITES")));
+useEffect(() => {
+  localStorage.setItem("FAVOURITES", JSON.stringify(favourites));
+}, [favourites]);
 
   const handleSelectCharacter = (id) => {
-    setSelectedId((prevId) => (prevId === id ? null : id));
-  };
+    setSelectedId(prevId => prevId === id ? null : id);
+    
+  }
 
   const handleAddFavourite = (char) => {
-    setFavourites((preFav) => [...preFav, char]);
+    setFavourites(prevFavourites => [...prevFavourites, char]);
   };
 
   const handleDeleteFavourite = (id) => {
-    setFavourites((preFav) => preFav.filter((fav) => fav.id !== id));
-  };
+    setFavourites(prevFavourites => prevFavourites.filter(favourite => favourite.id !== id));
+  }
+  const isAddToFavourite = favourites.map((favourite) => favourite.id).includes(selectedId);
 
-  const isAddToFavourite = favourites.map((fav) => fav.id).includes(selectedId);
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        setIsLoading(true);
+        const { data } = await axios.get(`https://rickandmortyapi.com/api/character?name=${query}`);	
+      
+      
+      setCharacters(data.results.slice(0, 5));
+      //setIsLoading(false);
+      } catch (error) {
+        setCharacters([]);
+        toast.error(error.response.data.error);
+        //setIsLoading(false);
+        //console.log(error.message);
+        //setError(error.message);
+
+      }finally {
+        setIsLoading(false);}
+    }  
+
+    if (query.length < 3) {
+      setCharacters([]);
+      return;
+    }
+    fetchData();
+  }, [query]);
 
   return (
-    <div className="app">
+    <div className="App">
       <Toaster />
-      <Navbar>
-        <Search query={query} setQuery={setQuery} />
+      
+        
+      <Navbar  >
+        <Search query={query} setQuery={setQuery}/>
         <SearchResult numOfResult={characters.length} />
-        <Favourites
-          favourites={favourites}
-          onDeleteFavourite={handleDeleteFavourite}
-        />
+        <Favourites  favourites={favourites} onDeleteFavourite={handleDeleteFavourite} />
       </Navbar>
-      <Main>
-        <CharacterList
-          selectedId={selectedId}
-          characters={characters}
-          isLoading={isLoading}
-          onSelectCharacter={handleSelectCharacter}
-        />
-        <CharacterDetail
-          selectedId={selectedId}
-          onAddFavourite={handleAddFavourite}
-          isAddToFavourite={isAddToFavourite}
-        />
+      <Main >
+        <CharacterList   selectedId={selectedId} characters={characters}  isLoading={isLoading}  onSelectCharacter={handleSelectCharacter}/>
+        <CharacterDetail  selectedId={selectedId}  onAddFavourite={handleAddFavourite}   isAddToFavourite={isAddToFavourite}  isLoading={isLoading}/>
       </Main>
     </div>
   );
 }
 
-export default App;
-
-function Main({ children }) {
-  return <div className="main">{children}</div>;
+function Main ({children}) {
+  return (
+    <div className="main">
+      {children}
+    </div>
+  );
 }
